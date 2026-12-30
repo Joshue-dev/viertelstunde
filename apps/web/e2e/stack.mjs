@@ -27,7 +27,7 @@ const admin = new TenantAdmin(urls.admin);
 for (const scenario of SCENARIOS) await seedScenario(admin, database, scenario, PRICE_ZONE);
 await admin.close();
 
-const app = await createApp(database);
+const app = await createApp(database, { requestsPerMinute: 10_000 });
 await app.listen(process.env.PORT, '127.0.0.1');
 
 async function shutDown() {

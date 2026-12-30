@@ -7,17 +7,20 @@ import {
 } from '@nestjs/common';
 import { DataError, type DataErrorCode } from '@viertelstunde/db';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { reportError } from './monitoring.js';
 
 export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'INVALID_INPUT'
   | 'STATEMENT_NOT_REPRODUCIBLE'
+  | 'RATE_LIMITED'
   | 'INTERNAL_ERROR';
 
 const STATUS: Record<ApiErrorCode, number> = {
   NOT_FOUND: 404,
   INVALID_INPUT: 400,
   STATEMENT_NOT_REPRODUCIBLE: 409,
+  RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
 };
 
@@ -69,6 +72,12 @@ export class ApiErrorFilter implements ExceptionFilter {
         route: request.routeOptions.url,
         params: request.params,
         error_name: error instanceof Error ? error.name : 'unknown',
+      });
+      const { demo } = request.params as { demo?: string };
+      reportError(error, {
+        request_id: request.id,
+        route: request.routeOptions.url ?? 'unknown',
+        demo: demo ?? 'none',
       });
     }
     void http

@@ -189,7 +189,7 @@ export function withNotices(data: SchemaObject): SchemaObject {
 
 export const errorSchema = object({
   error: object({
-    code: oneOf('NOT_FOUND', 'INVALID_INPUT', 'STATEMENT_NOT_REPRODUCIBLE', 'INTERNAL_ERROR'),
+    code: oneOf('NOT_FOUND', 'INVALID_INPUT', 'STATEMENT_NOT_REPRODUCIBLE', 'RATE_LIMITED', 'INTERNAL_ERROR'),
     message: string,
     request_id: string,
   }),

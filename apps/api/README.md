@@ -19,4 +19,10 @@ A read-only NestJS API on Fastify. It loads stored data, calls the engine and re
 - **Intervals:** they are not stored. They are recomputed and shown only if the input hash still matches the statement; otherwise the API returns `STATEMENT_NOT_REPRODUCIBLE`.
 - **Errors:** `{ "error": { "code", "message", "request_id" } }`, with the codes listed in the OpenAPI document.
 
-Run it with `pnpm --filter @viertelstunde/api start` after a build. It needs `DATABASE_URL` and listens on `PORT`, or 8080. There is no rate limit yet.
+Run it with `pnpm --filter @viertelstunde/api start` after a build. It needs `DATABASE_URL` and listens on `PORT`, or 8080.
+
+## Limits and monitoring
+
+- **Rate limit:** 120 requests a minute per visitor, then `429 RATE_LIMITED`. `/health` is exempt. Each running instance counts separately.
+- **Web visitors:** they all reach the API from the web server's address. The web server names the visitor, and the API believes it only with the same `WEB_PROXY_SECRET`.
+- **Sentry:** set `SENTRY_DSN` to report unexpected errors. Only the error type, stack, route, demo and request ID are sent; messages are withheld because they can hold row values.

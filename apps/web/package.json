@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@sentry/nextjs": "~11.29.0",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",

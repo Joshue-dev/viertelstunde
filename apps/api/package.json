@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": ["dist"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
@@ -10,10 +11,12 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@fastify/rate-limit": "~11.3.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@nestjs/platform-fastify": "^12.7.6",
     "@nestjs/swagger": "^12.2.0",
+    "@sentry/node": "~11.29.0",
     "@viertelstunde/db": "workspace:*",
     "@viertelstunde/engine": "workspace:*",
     "fastify": "^5.12.10",

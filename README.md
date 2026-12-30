@@ -13,6 +13,8 @@ Viertelstunde (working title) explains a dynamic electricity bill and shows whic
 | [apps/api](apps/api/README.md) | Read-only API |
 | [apps/web](apps/web/README.md) | Web app |
 
+To put the demo online, follow [docs/deployment.md](docs/deployment.md).
+
 ## Disclosures
 
 - Meter readings are synthetic.

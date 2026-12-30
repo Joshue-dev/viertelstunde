@@ -28,8 +28,22 @@ export async function startTestDatabase(): Promise<{
   stop: () => Promise<void>;
 }> {
   const container = await new PostgreSqlContainer('postgres:18-alpine').start();
-  const admin = container.getConnectionUri();
+  const as = (user: string) => {
+    const url = new URL(container.getConnectionUri());
+    url.username = user;
+    url.password = 'test';
+    return url.toString();
+  };
 
+  // Hosted PostgreSQL gives no superuser, so the tables belong to an ordinary owner here too.
+  const superuser = new Client({ connectionString: container.getConnectionUri() });
+  await superuser.connect();
+  await superuser.query(`
+    CREATE USER owner_login PASSWORD 'test' CREATEROLE CREATEDB;
+    ALTER DATABASE "${container.getDatabase()}" OWNER TO owner_login;`);
+  await superuser.end();
+
+  const admin = as('owner_login');
   await runPrisma(admin, ['migrate', 'deploy']);
 
   const client = new Client({ connectionString: admin });
@@ -39,12 +53,6 @@ export async function startTestDatabase(): Promise<{
     CREATE USER price_login PASSWORD 'test' IN ROLE viertelstunde_price_import;`);
   await client.end();
 
-  const as = (user: string) => {
-    const url = new URL(admin);
-    url.username = user;
-    url.password = 'test';
-    return url.toString();
-  };
   return {
     urls: { admin, app: as('app_login'), price_import: as('price_login') },
     stop: async () => {

@@ -36,3 +36,13 @@ jobs:
       - run: pnpm --filter @viertelstunde/web exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm e2e
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag viertelstunde-api .
+      - name: The container starts and answers
+        run: |
+          docker run --detach --publish 8080:8080 --env DATABASE_URL=postgresql://none@127.0.0.1:1/none viertelstunde-api
+          curl --fail --silent --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
