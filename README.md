@@ -2,13 +2,14 @@
 
 Viertelstunde (working title) explains a dynamic electricity bill and shows which quarter-hours it cannot prove.
 
-**Status:** the calculation engine, the database and the import jobs are built. `apps/api` and `apps/web` are empty placeholders.
+**Status:** the calculation engine, the database, the import jobs and the read-only API are built. There is no demo data yet, and `apps/web` is an empty placeholder.
 
 | Folder | Contents |
 | --- | --- |
 | [packages/engine](packages/engine/README.md) | Calculation rules |
 | [packages/db](packages/db/README.md) | Schema, migrations and the tenant-scoped data layer |
 | [packages/imports](packages/imports/README.md) | Market-price and meter-reading jobs |
+| [apps/api](apps/api/README.md) | Read-only API |
 
 ## Disclosures
 

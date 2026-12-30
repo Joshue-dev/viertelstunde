@@ -15,6 +15,8 @@ if (result.ok) await store.saveStatement(contract_id, result.value);
 2. Row-level security repeats the check in PostgreSQL. It is a second layer, and still to be confirmed before production use.
 3. Foreign keys include `tenant_id`, so a record cannot refer to another tenant's record.
 
+The open demo routes look up their tenant with `resolveDemoTenant(slug)`. It finds only tenants marked `is_demo`.
+
 A record of another tenant is reported as `NOT_FOUND`. The isolation tests also run as a superuser that bypasses row-level security, so they test the first layer by itself.
 
 ## Records that never change

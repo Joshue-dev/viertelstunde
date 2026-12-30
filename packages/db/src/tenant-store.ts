@@ -28,6 +28,10 @@ export interface NewContract {
   is_synthetic: boolean;
 }
 
+export interface Contract extends NewContract {
+  contract_id: string;
+}
+
 export type NewTariffVersion = Omit<TariffVersion, 'tariff_version_id'>;
 export type NewInvoice = Omit<Invoice, 'invoice_id'> & { invoice_number: string };
 
@@ -122,6 +126,21 @@ export class TenantStore {
         },
       });
       return id;
+    });
+  }
+
+  async listContracts(): Promise<Contract[]> {
+    return this.#run(async (tx) => {
+      const rows = await tx.contract.findMany({
+        where: { tenant_id: this.tenant_id },
+        orderBy: { reference: 'asc' },
+      });
+      return rows.map(({ id, reference, price_zone, is_synthetic }) => ({
+        contract_id: id,
+        reference,
+        price_zone,
+        is_synthetic,
+      }));
     });
   }
 

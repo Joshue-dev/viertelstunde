@@ -15,6 +15,13 @@ export class Database {
     return new TenantStore(this.#client, tenantId);
   }
 
+  /** The server-side mapping from a demo route to its tenant. Null for any other slug. */
+  async resolveDemoTenant(slug: string): Promise<string | null> {
+    const rows = await this.#client.$queryRaw<{ id: string | null }[]>`
+      SELECT resolve_demo_tenant(${slug}) AS id`;
+    return rows[0]?.id ?? null;
+  }
+
   async close(): Promise<void> {
     await this.#client.$disconnect();
   }
@@ -24,6 +31,7 @@ export { DataError, type DataErrorCode } from './errors.js';
 export { MarketPriceStore } from './price-store.js';
 export type { StoredStatement } from './statement-mapping.js';
 export type {
+  Contract,
   NewContract,
   NewInvoice,
   NewTariffVersion,

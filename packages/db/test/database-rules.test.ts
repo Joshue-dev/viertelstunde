@@ -201,6 +201,21 @@ describe('row-level security', () => {
   });
 });
 
+describe('demo tenants', () => {
+  it('resolves a slug only for a demo tenant, and shows the app nothing else', async () => {
+    const id = await createTenant(admin);
+    expect(await database.resolveDemoTenant(id)).toBeNull();
+    await admin.query('UPDATE tenant SET is_demo = true WHERE id = $1', [id]);
+    expect(await database.resolveDemoTenant(id)).toBe(id);
+    expect(await database.resolveDemoTenant(id.toUpperCase())).toBeNull();
+    await asTenant(app, '');
+    expect((await app.query('SELECT 1 FROM tenant')).rowCount).toBe(0);
+    await expect(
+      priceImport.query("SELECT resolve_demo_tenant('x')"),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+});
+
 describe('market price access', () => {
   it('lets the app read but not write prices', async () => {
     expect((await app.query('SELECT 1 FROM market_price LIMIT 1')).rowCount).toBe(1);
