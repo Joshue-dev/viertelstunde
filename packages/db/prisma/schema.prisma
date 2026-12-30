@@ -1,0 +1,314 @@
+// Triggers, row-level security, grants and check constraints cannot be expressed
+// here. They are at the end of the first migration.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReadingStatus {
+  final
+  preliminary
+
+  @@map("reading_status")
+}
+
+enum EvidenceStatus {
+  final
+  preliminary
+  missing
+
+  @@map("evidence_status")
+}
+
+enum TariffScheduleKind {
+  supplier
+  grid_operator
+  taxes
+
+  @@map("tariff_schedule_kind")
+}
+
+enum ChargeCategory {
+  energy
+  fee
+  tax
+
+  @@map("charge_category")
+}
+
+enum TariffBasis {
+  usage
+  month
+  year
+  net_amount
+
+  @@map("tariff_basis")
+}
+
+enum ReconciliationStatus {
+  reconciled
+  unexplained_difference
+  incomplete
+  no_invoice
+
+  @@map("reconciliation_status")
+}
+
+enum ExplanationOrigin {
+  template
+  llm
+
+  @@map("explanation_origin")
+}
+
+model Tenant {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  slug       String   @unique
+  name       String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+
+  contracts        Contract[]
+  tariff_schedules TariffSchedule[]
+
+  @@map("tenant")
+}
+
+model Contract {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  tenant_id    String   @db.Uuid
+  reference    String
+  price_zone   String
+  is_synthetic Boolean
+  created_at   DateTime @default(now()) @db.Timestamptz(3)
+
+  tenant           Tenant                   @relation(fields: [tenant_id], references: [id], onDelete: Restrict)
+  tariff_schedules ContractTariffSchedule[]
+  readings         MeterReading[]
+  invoices         Invoice[]
+  statements       Statement[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, reference])
+  @@map("contract")
+}
+
+/// A price sheet with its own validity dates.
+model TariffSchedule {
+  id         String             @id @default(uuid(7)) @db.Uuid
+  tenant_id  String             @db.Uuid
+  kind       TariffScheduleKind
+  name       String
+  created_at DateTime           @default(now()) @db.Timestamptz(3)
+
+  tenant    Tenant                   @relation(fields: [tenant_id], references: [id], onDelete: Restrict)
+  versions  TariffVersion[]
+  contracts ContractTariffSchedule[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, kind, name])
+  @@map("tariff_schedule")
+}
+
+model ContractTariffSchedule {
+  tenant_id          String @db.Uuid
+  contract_id        String @db.Uuid
+  tariff_schedule_id String @db.Uuid
+
+  contract Contract       @relation(fields: [tenant_id, contract_id], references: [tenant_id, id], onDelete: Restrict)
+  schedule TariffSchedule @relation(fields: [tenant_id, tariff_schedule_id], references: [tenant_id, id], onDelete: Restrict)
+
+  @@id([tenant_id, contract_id, tariff_schedule_id])
+  @@map("contract_tariff_schedule")
+}
+
+/// Insert-only. A version ends on `valid_to`, or the day before the next one starts.
+model TariffVersion {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  tenant_id          String    @db.Uuid
+  tariff_schedule_id String    @db.Uuid
+  valid_from         DateTime  @db.Date
+  valid_to           DateTime? @db.Date
+  source_url         String
+  is_synthetic       Boolean
+  created_at         DateTime  @default(now()) @db.Timestamptz(3)
+
+  schedule   TariffSchedule    @relation(fields: [tenant_id, tariff_schedule_id], references: [tenant_id, id], onDelete: Restrict)
+  components TariffComponent[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, tariff_schedule_id, valid_from])
+  @@map("tariff_version")
+}
+
+/// Exactly the one rate column that belongs to `basis` is set.
+model TariffComponent {
+  tenant_id         String         @db.Uuid
+  tariff_version_id String         @db.Uuid
+  code              String
+  category          ChargeCategory
+  basis             TariffBasis
+  ct_per_kwh        Decimal?       @db.Decimal(19, 10)
+  eur_per_month     Decimal?       @db.Decimal(19, 10)
+  eur_per_year      Decimal?       @db.Decimal(19, 10)
+  percent           Decimal?       @db.Decimal(19, 10)
+
+  version TariffVersion @relation(fields: [tenant_id, tariff_version_id], references: [tenant_id, id], onDelete: Restrict)
+
+  @@id([tenant_id, tariff_version_id, code])
+  @@map("tariff_component")
+}
+
+/// Append-only. A correction is a new row with a later `recorded_at`.
+model MeterReading {
+  tenant_id      String        @db.Uuid
+  contract_id    String        @db.Uuid
+  interval_start DateTime      @db.Timestamptz(3)
+  recorded_at    DateTime      @db.Timestamptz(3)
+  usage_kwh      Decimal       @db.Decimal(19, 10)
+  status         ReadingStatus
+  is_synthetic   Boolean
+  created_at     DateTime      @default(now()) @db.Timestamptz(3)
+
+  contract Contract @relation(fields: [tenant_id, contract_id], references: [tenant_id, id], onDelete: Restrict)
+
+  @@id([tenant_id, contract_id, interval_start, recorded_at])
+  @@map("meter_reading")
+}
+
+/// The one shared table: public data, never tenant data.
+model MarketPrice {
+  zone           String
+  interval_start DateTime @db.Timestamptz(3)
+  eur_per_mwh    Decimal  @db.Decimal(19, 10)
+  source_credit  String
+  is_synthetic   Boolean
+  created_at     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([zone, interval_start])
+  @@map("market_price")
+}
+
+model Invoice {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  tenant_id      String   @db.Uuid
+  contract_id    String   @db.Uuid
+  invoice_number String
+  first_day      DateTime @db.Date
+  last_day       DateTime @db.Date
+  total_eur      Decimal  @db.Decimal(19, 10)
+  is_synthetic   Boolean
+  created_at     DateTime @default(now()) @db.Timestamptz(3)
+
+  contract   Contract    @relation(fields: [tenant_id, contract_id], references: [tenant_id, id], onDelete: Restrict)
+  statements Statement[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, contract_id, invoice_number])
+  @@map("invoice")
+}
+
+/// Immutable. A correction creates the next version.
+model Statement {
+  id                                      String               @id @default(uuid(7)) @db.Uuid
+  tenant_id                               String               @db.Uuid
+  contract_id                             String               @db.Uuid
+  invoice_id                              String?              @db.Uuid
+  first_day                               DateTime             @db.Date
+  last_day                                DateTime             @db.Date
+  version                                 Int
+  as_of                                   DateTime             @db.Timestamptz(3)
+  engine_version                          String
+  input_hash                              String
+  is_complete                             Boolean
+  evidence_status                         EvidenceStatus
+  is_synthetic                            Boolean
+  synthetic_inputs                        String[]
+  final_interval_count                    Int
+  final_usage_kwh                         Decimal              @db.Decimal
+  final_energy_cost_eur                   Decimal              @db.Decimal
+  preliminary_interval_count              Int
+  preliminary_usage_kwh                   Decimal              @db.Decimal
+  preliminary_energy_cost_eur             Decimal              @db.Decimal
+  missing_interval_count                  Int
+  usage_kwh                               Decimal?             @db.Decimal
+  average_market_price_eur_per_mwh        Decimal              @db.Decimal
+  usage_weighted_market_price_eur_per_mwh Decimal?             @db.Decimal
+  energy_eur                              Decimal?             @db.Decimal
+  energy_display_eur                      Decimal?             @db.Decimal
+  fees_eur                                Decimal?             @db.Decimal
+  fees_display_eur                        Decimal?             @db.Decimal
+  taxes_eur                               Decimal?             @db.Decimal
+  taxes_display_eur                       Decimal?             @db.Decimal
+  total_eur                               Decimal?             @db.Decimal
+  total_display_eur                       Decimal?             @db.Decimal
+  reconciliation_status                   ReconciliationStatus
+  invoice_total_eur                       Decimal?             @db.Decimal
+  invoice_total_display_eur               Decimal?             @db.Decimal
+  difference_eur                          Decimal?             @db.Decimal
+  difference_display_eur                  Decimal?             @db.Decimal
+  created_at                              DateTime             @default(now()) @db.Timestamptz(3)
+
+  contract             Contract        @relation(fields: [tenant_id, contract_id], references: [tenant_id, id], onDelete: Restrict)
+  invoice              Invoice?        @relation(fields: [tenant_id, invoice_id], references: [tenant_id, id], onDelete: Restrict)
+  lines                StatementLine[]
+  explanations         Explanation[]   @relation("explained")
+  later_explanations   Explanation[]   @relation("compared")
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, contract_id, first_day, last_day, version])
+  @@unique([tenant_id, contract_id, first_day, last_day, input_hash])
+  @@map("statement")
+}
+
+model StatementLine {
+  tenant_id                  String         @db.Uuid
+  statement_id               String         @db.Uuid
+  position                   Int
+  code                       String
+  category                   ChargeCategory
+  tariff_version_id          String?        @db.Uuid
+  source_url                 String?
+  first_day                  DateTime       @db.Date
+  last_day                   DateTime       @db.Date
+  quantity                   Decimal?       @db.Decimal
+  quantity_unit              String
+  rate                       Decimal?       @db.Decimal
+  rate_unit                  String
+  amount_eur                 Decimal?       @db.Decimal
+  display_eur                Decimal?       @db.Decimal
+  evidence_status            EvidenceStatus
+  final_interval_count       Int?
+  preliminary_interval_count Int?
+  missing_interval_count     Int?
+
+  statement Statement @relation(fields: [tenant_id, statement_id], references: [tenant_id, id], onDelete: Restrict)
+
+  @@id([tenant_id, statement_id, position])
+  @@map("statement_line")
+}
+
+/// Immutable. `facts` holds the engine output that the text was written from.
+model Explanation {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  tenant_id            String            @db.Uuid
+  statement_id         String            @db.Uuid
+  earlier_statement_id String?           @db.Uuid
+  origin               ExplanationOrigin
+  facts                Json
+  body                 String
+  created_at           DateTime          @default(now()) @db.Timestamptz(3)
+
+  statement         Statement  @relation("explained", fields: [tenant_id, statement_id], references: [tenant_id, id], onDelete: Restrict)
+  earlier_statement Statement? @relation("compared", fields: [tenant_id, earlier_statement_id], references: [tenant_id, id], onDelete: Restrict)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, statement_id])
+  @@map("explanation")
+}

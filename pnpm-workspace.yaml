@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/*
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  # Optional native speed-ups of a test tool. Not needed.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

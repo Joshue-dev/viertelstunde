@@ -1,0 +1,27 @@
+{
+  "name": "@viertelstunde/imports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "worker": "node dist/worker.js"
+  },
+  "dependencies": {
+    "@viertelstunde/db": "workspace:*",
+    "@viertelstunde/engine": "workspace:*",
+    "pg-boss": "^12.43.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
