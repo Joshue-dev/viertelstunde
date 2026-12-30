@@ -87,6 +87,7 @@ The MVP serves several companies from one codebase. Tenant scoping starts with t
 
 - Configure it per tenant. Never write `if (tenant === "company-a")` or similar in shared code.
 - The first per-tenant adapter is for one supplier's format. Ask the owner which one. Build it from public documentation, and do not call that supplier's live API without permission.
+- This repository is public. Never write the names of planned demo companies in code, documents or commit messages. Ask the owner for them.
 - Demos for specific companies are configuration and adapters on the shared core. Never fork the codebase.
 - One planned company demo needs weather-adjusted heating comparison, which the bill engine does not cover. Treat it as a small separate module, built only if the company replies.
 
