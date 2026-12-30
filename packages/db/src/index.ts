@@ -29,6 +29,7 @@ export class Database {
 
 export { DataError, type DataErrorCode } from './errors.js';
 export { MarketPriceStore } from './price-store.js';
+export { TenantAdmin } from './tenant-admin.js';
 export type { StoredStatement } from './statement-mapping.js';
 export type {
   Contract,

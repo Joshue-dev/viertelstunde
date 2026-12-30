@@ -11,7 +11,7 @@ import {
   READING_QUEUE,
   registerWorkers,
 } from '../src/jobs.js';
-import { PRICE_ZONE } from '../src/energy-charts.js';
+import { PRICE_ZONE } from '../src/price-source.js';
 import { priceResponse } from './helpers.js';
 
 const DAY = '2026-02-10';
@@ -100,7 +100,7 @@ describe('import jobs', () => {
 
   it('imports prices once, however often the job runs', async () => {
     const first = await outcome(await enqueuePriceImport(boss, period));
-    expect(first).toMatchObject({ level: 'info', tenant_id: null, inserted_count: 96 });
+    expect(first).toMatchObject({ level: 'info', tenant_id: null, inserted_count: 96, source: 'energy-charts' });
     const second = await outcome(await enqueuePriceImport(boss, period));
     expect(second).toMatchObject({ level: 'info', inserted_count: 0 });
   });

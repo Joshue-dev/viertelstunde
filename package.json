@@ -11,6 +11,9 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm -r test",
+    "demo:migrate": "node --env-file=.env packages/db/node_modules/prisma/build/index.js migrate deploy --config packages/db/prisma.config.ts",
+    "demo:seed": "node --env-file=.env packages/demo/dist/cli.js",
+    "demo:api": "node --env-file=.env apps/api/dist/main.js",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "devDependencies": {

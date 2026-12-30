@@ -46,7 +46,7 @@ export function explainChange(attribution: Attribution): string[] {
           `Taxes: ${signed(attribution.taxes_change.display_eur)}.`,
         ];
   return [
-    `Change from ${name(earlier_period)} to ${name(later_period)}: ${signed(total_change.display_eur)}.`,
+    `Bill for ${name(later_period)}, compared with ${name(earlier_period)}: ${signed(total_change.display_eur)}.`,
     ...parts,
     EVIDENCE[attribution.evidence_status],
     ...(attribution.is_synthetic ? ['This result uses synthetic data.'] : []),

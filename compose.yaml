@@ -1,0 +1,20 @@
+# Local development only. The passwords are not secret and must not be used elsewhere.
+name: viertelstunde
+services:
+  postgres:
+    image: postgres:18-alpine
+    ports: ["127.0.0.1:54329:5432"]
+    environment:
+      POSTGRES_DB: viertelstunde
+      POSTGRES_USER: owner
+      POSTGRES_PASSWORD: local
+    volumes:
+      - data:/var/lib/postgresql
+      - ./docker/create-logins.sql:/docker-entrypoint-initdb.d/create-logins.sql:ro
+    healthcheck:
+      # Over TCP, because the socket already answers while the init script runs.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "owner", "-d", "viertelstunde"]
+      interval: 2s
+      retries: 30
+volumes:
+  data:

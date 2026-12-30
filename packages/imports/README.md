@@ -9,12 +9,14 @@ pg-boss jobs that fill the database. Each can be repeated safely. Failed jobs ar
 
 ## Market prices
 
-Prices for DE-LU come from the [Energy-Charts API](https://api.energy-charts.info/). Show the credit "Bundesnetzagentur | SMARD.de" wherever they appear.
+Prices for DE-LU come from the [Energy-Charts API](https://api.energy-charts.info/). If that API does not answer, they come from the chart data on [SMARD.de](https://www.smard.de/), the original publisher. Show the credit "Bundesnetzagentur | SMARD.de" wherever they appear.
 
-- A response is accepted only if every quarter-hour has a price in EUR/MWh and the licence names the source. Gaps are never filled, and hourly prices are never spread across quarter-hours.
+- An import is accepted only if every quarter-hour has a price. Gaps are never filled, and hourly prices are never spread across quarter-hours.
+- Energy-Charts must also state EUR/MWh and name the source in its licence. SMARD states neither, so the adapter relies on its fixed series number, 4169. No official documentation was found for that format.
+- A wrong or incomplete answer from Energy-Charts fails the job. Only an outage triggers the fallback, and one import never mixes both sources.
 - Prices are read as text from the JSON, so they never become JavaScript numbers.
 - A stored price is never overwritten. A different price for the same interval fails the job with `PRICE_CONFLICT`.
-- The test responses follow the documented format and use invented prices.
+- The Energy-Charts test responses follow the documented format and use invented prices. The SMARD test uses one recorded week.
 
 ## Worker
 

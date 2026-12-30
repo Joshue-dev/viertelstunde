@@ -52,6 +52,12 @@ export class MarketPriceStore {
     }, TRANSACTION_OPTIONS);
   }
 
+  async countPrices(zone: string, intervalStarts: readonly string[]): Promise<number> {
+    return this.#client.marketPrice.count({
+      where: { zone, interval_start: { in: intervalStarts.map(toInstant) } },
+    });
+  }
+
   async close(): Promise<void> {
     await this.#client.$disconnect();
   }

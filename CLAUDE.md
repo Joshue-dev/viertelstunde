@@ -135,7 +135,7 @@ Total change = usage + market price + timing + change in fees + change in taxes.
 - Show evidence status with text or pattern, never colour alone.
 - Label synthetic data as synthetic in the database, UI, API responses, logs, exports and explanations. Carry the flag from the inputs; do not infer it later.
 - Cover two grid operators, entered by hand from their official price sheets.
-- German day-ahead prices come from the Energy-Charts API. Show the credit "Bundesnetzagentur | SMARD.de" wherever they appear.
+- German day-ahead prices come from the Energy-Charts API. If it does not answer, use the chart data from SMARD.de, the original publisher. Never mix both in one import. Show the credit "Bundesnetzagentur | SMARD.de" wherever they appear.
 - Never put real customer data in seeds, fixtures, logs or prompts.
 
 ## 7. AI boundary
@@ -240,3 +240,7 @@ When the owner confirms a decision, update the rule, remove its marker and recor
 - Displayed total change = displayed later total − displayed earlier total, so it matches the two bills on screen. The exact change is still stored. Leftover cents follow the rounding rule above.
 - Standing charges: monthly rate × days ÷ days in that month; yearly rate × days ÷ 365, or 366 in a leap year.
 - VAT applies to energy, fees and per-kWh taxes together, and counts as taxes in the attribution.
+- Grid operators: Stromnetz Berlin and SWM Infrastruktur (Munich).
+- Levies and the concession fee count as fees. Only electricity tax and VAT count as taxes.
+- Market prices: SMARD.de is the fallback when Energy-Charts does not answer. A wrong or incomplete answer is an error and does not trigger the fallback.
+- Demo scenarios, both September to October 2026: Berlin is complete and reconciles; Munich has preliminary and missing readings and invoices that do not match.

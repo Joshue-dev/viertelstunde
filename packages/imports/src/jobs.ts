@@ -1,13 +1,9 @@
 import { type BillingPeriod, type MeterReading } from '@viertelstunde/engine';
 import { type Database, DataError, type MarketPriceStore } from '@viertelstunde/db';
 import type { PgBoss } from 'pg-boss';
-import {
-  type Fetch,
-  fetchDayAheadPrices,
-  PRICE_SOURCE_CREDIT,
-  PRICE_ZONE,
-} from './energy-charts.js';
 import { ImportError } from './errors.js';
+import { fetchDayAheadPrices, type PriceSource } from './market-prices.js';
+import { type Fetch, PRICE_SOURCE_CREDIT, PRICE_ZONE } from './price-source.js';
 
 export const PRICE_QUEUE = 'import-market-prices';
 export const READING_QUEUE = 'import-meter-readings';
@@ -25,7 +21,8 @@ export interface ReadingImportJob {
 const RETRIES = { retryLimit: 3, retryDelay: 60, retryBackoff: true, expireInSeconds: 120 };
 
 export async function createQueues(boss: PgBoss): Promise<void> {
-  await boss.createQueue(PRICE_QUEUE, RETRIES);
+  // One import can make up to eight requests of at most 20 seconds each.
+  await boss.createQueue(PRICE_QUEUE, { ...RETRIES, expireInSeconds: 300 });
   await boss.createQueue(READING_QUEUE, RETRIES);
 }
 
@@ -90,10 +87,10 @@ export async function handlePriceImport(
   prices: MarketPriceStore,
   data: unknown,
   fetchImpl?: Fetch,
-): Promise<{ inserted_count: number }> {
+): Promise<{ inserted_count: number; source: PriceSource }> {
   const period = parsePriceJob(data);
-  const rows = await fetchDayAheadPrices(period, fetchImpl);
-  return prices.importPrices(PRICE_ZONE, PRICE_SOURCE_CREDIT, rows);
+  const { source, prices: rows } = await fetchDayAheadPrices(period, fetchImpl);
+  return { ...(await prices.importPrices(PRICE_ZONE, PRICE_SOURCE_CREDIT, rows)), source };
 }
 
 export async function enqueueReadingImport(boss: PgBoss, job: ReadingImportJob): Promise<string | null> {
@@ -125,7 +122,7 @@ export async function registerWorkers(dependencies: WorkerDependencies): Promise
 
   const run = async (
     job: { id: string; name: string; data: unknown },
-    handle: () => Promise<{ inserted_count: number }>,
+    handle: () => Promise<{ inserted_count: number; source?: PriceSource }>,
   ) => {
     const tenant = isRecord(job.data) ? job.data['tenant_id'] : null;
     const context = {

@@ -183,7 +183,7 @@ describe('responses', () => {
       explanation: {
         origin: 'template',
         sentences: [
-          'Change from 2026-02-10 to 2026-02-11: +1.70 EUR.',
+          'Bill for 2026-02-11, compared with 2026-02-10: +1.70 EUR.',
           'Usage: -0.10 EUR.',
           'Market price: +1.90 EUR.',
           'Timing: 0.00 EUR.',

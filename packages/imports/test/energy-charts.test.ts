@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fetchDayAheadPrices, parsePriceResponse, periodIntervals } from '../src/energy-charts.js';
+import { fetchEnergyChartsPrices, parsePriceResponse } from '../src/energy-charts.js';
+import { periodIntervals } from '../src/price-source.js';
 import { priceResponse } from './helpers.js';
 
 const day = (value: string) => ({ first_day: value, last_day: value });
@@ -55,7 +56,7 @@ describe('Energy-Charts prices', () => {
 
   it('asks for the period with a time limit and reports failures', async () => {
     const calls: string[] = [];
-    const prices = await fetchDayAheadPrices(DAY, (url, { signal }) => {
+    const prices = await fetchEnergyChartsPrices(DAY, (url, { signal }) => {
       calls.push(url);
       expect(signal).toBeInstanceOf(AbortSignal);
       return Promise.resolve(new Response(priceResponse(DAY)));
@@ -67,10 +68,10 @@ describe('Energy-Charts prices', () => {
 
     const unavailable = { code: 'PRICE_SOURCE_UNAVAILABLE' };
     await expect(
-      fetchDayAheadPrices(DAY, () => Promise.resolve(new Response('', { status: 503 }))),
+      fetchEnergyChartsPrices(DAY, () => Promise.resolve(new Response('', { status: 503 }))),
     ).rejects.toMatchObject(unavailable);
     await expect(
-      fetchDayAheadPrices(DAY, () => Promise.reject(new Error('timeout'))),
+      fetchEnergyChartsPrices(DAY, () => Promise.reject(new Error('timeout'))),
     ).rejects.toMatchObject(unavailable);
   });
 });

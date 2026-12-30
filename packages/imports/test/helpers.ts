@@ -1,5 +1,5 @@
 import type { BillingPeriod } from '@viertelstunde/engine';
-import { periodIntervals } from '../src/energy-charts.js';
+import { periodIntervals } from '../src/price-source.js';
 
 /** A response in the documented Energy-Charts format. The prices are invented. */
 export function priceResponse(
