@@ -14,12 +14,15 @@
     "demo:migrate": "node --env-file=.env packages/db/node_modules/prisma/build/index.js migrate deploy --config packages/db/prisma.config.ts",
     "demo:seed": "node --env-file=.env packages/demo/dist/cli.js",
     "demo:api": "node --env-file=.env apps/api/dist/main.js",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "demo:web": "pnpm --filter @viertelstunde/web start",
+    "e2e": "pnpm --filter @viertelstunde/web e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0"
   }

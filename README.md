@@ -2,7 +2,7 @@
 
 Viertelstunde (working title) explains a dynamic electricity bill and shows which quarter-hours it cannot prove.
 
-**Status:** the calculation engine, the database, the import jobs and the read-only API are built. `apps/web` is an empty placeholder.
+**Status:** the calculation engine, the database, the import jobs, the read-only API and the web app are built. The web app has a bill screen and a quarter-hour screen.
 
 | Folder | Contents |
 | --- | --- |
@@ -11,6 +11,7 @@ Viertelstunde (working title) explains a dynamic electricity bill and shows whic
 | [packages/imports](packages/imports/README.md) | Market-price and meter-reading jobs |
 | [packages/demo](packages/demo/README.md) | Demo tariffs, scenarios and seed command |
 | [apps/api](apps/api/README.md) | Read-only API |
+| [apps/web](apps/web/README.md) | Web app |
 
 ## Disclosures
 
@@ -27,16 +28,18 @@ Requires Node.js 24 or later, pnpm 12 and Docker. The database tests start their
 ```bash
 pnpm install
 pnpm check   # types, lint, tests and build
+pnpm e2e     # browser tests; run `pnpm build` first
 ```
 
-To run the API with demo data, copy `.env.example` to `.env`, then:
+To run the demo, copy `.env.example` to `.env`, then:
 
 ```bash
 docker compose up -d --wait
 pnpm build
 pnpm demo:migrate
 pnpm demo:seed    # imports real market prices, so it needs internet access
-pnpm demo:api     # http://localhost:8080/v1/demos/berlin/contracts
+pnpm demo:api     # keep it running, port 8080
+pnpm demo:web     # in a second terminal: http://localhost:3000
 ```
 
 Market prices: Bundesnetzagentur | SMARD.de, through the Energy-Charts API or, if that is down, directly from SMARD.de.

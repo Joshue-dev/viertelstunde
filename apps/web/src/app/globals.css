@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#ffffff, #121417);
+  --panel: light-dark(#f4f5f6, #1b1e22);
+  --ink: light-dark(#15181c, #eff1f3);
+  --quiet: light-dark(#555c64, #a7aeb6);
+  --rule: light-dark(#d9dde1, #343a41);
+  --link: light-dark(#1757ac, #84b9f3);
+  /* Validated data colours. Text never uses them. */
+  --usage: light-dark(#257de0, #338ced);
+  --usage-soft: light-dark(#cce3fd, #0e3d7e);
+  --price: light-dark(#f47230, #e76624);
+  --increase: light-dark(#ec4647, #eb6263);
+  --decrease: light-dark(#257de0, #338ced);
+  --gap: light-dark(#6b737c, #a7aeb6);
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+}
+
+/* Solid means proven. Hatched means not proven, in every bar, badge and chart. */
+@utility fill-final {
+  background: var(--usage);
+}
+@utility fill-preliminary {
+  background: repeating-linear-gradient(135deg, var(--usage) 0 3px, var(--usage-soft) 3px 6px);
+}
+@utility fill-missing {
+  background: repeating-linear-gradient(45deg, var(--gap) 0 1.5px, var(--ground) 1.5px 6px);
+  box-shadow: inset 0 0 0 1px var(--gap);
+}
+
+@media (forced-colors: active) {
+  .fill-final,
+  .fill-preliminary,
+  .fill-missing {
+    forced-color-adjust: none;
+  }
+}
