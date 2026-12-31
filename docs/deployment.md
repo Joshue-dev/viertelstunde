@@ -59,6 +59,11 @@ Import the repository and set **Root Directory** to `apps/web`. [vercel.json](..
 | `API_URL` | Address of the Render service, without a slash at the end |
 | `WEB_PROXY_SECRET` | The same secret as the API |
 | `NEXT_PUBLIC_SENTRY_DSN` | DSN of the web project |
+| `OPERATOR_NAME` | Full name of the person who runs the site |
+| `OPERATOR_ADDRESS` | Town and country. For several lines, separate them with a vertical bar |
+| `OPERATOR_EMAIL` | Contact address |
+
+The last three appear on the pages **About this site** and **Privacy notice**. They are not in the code, because the repository is public. A production build stops if one is missing.
 
 Keep Vercel's system environment variables available to the build. Without `VERCEL_ENV`, errors are labelled `development`.
 
@@ -75,4 +80,5 @@ Never give a secret a name that starts with `NEXT_PUBLIC_`. Those values are sen
 
 - The import worker and scheduled imports. The demo data covers fixed months, so nothing needs importing.
 - Readable browser stack traces in Sentry. That needs source map upload and an extra token.
-- A legal notice (Impressum) and a privacy notice. Check which ones you need before the address is public.
+- A German legal notice (Impressum). The owner chose to show only a town and country. If section 5 DDG applies to the site, it needs the full postal address.
+- Legal advice. Have the privacy notice checked, and update it when a provider or the data sent changes.

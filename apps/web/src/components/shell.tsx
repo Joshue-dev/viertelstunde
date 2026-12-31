@@ -35,6 +35,14 @@ export function Shell({ children }: { children: ReactNode }) {
           </>
         )}
         {isError && <p className="mt-2">The disclosures could not be loaded. Reload the page to see them.</p>}
+        <nav aria-label="About and privacy" className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/about" className="text-link underline">
+            About this site
+          </Link>
+          <Link href="/privacy" className="text-link underline">
+            Privacy notice (Datenschutz)
+          </Link>
+        </nav>
       </footer>
     </div>
   );

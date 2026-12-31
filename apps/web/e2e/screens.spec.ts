@@ -159,7 +159,19 @@ test.describe('states', () => {
   });
 });
 
-for (const path of ['/', '/demos/munich', '/demos/munich/intervals']) {
+test('the about and privacy pages are one click away, and the site stores nothing', async ({ page, context }) => {
+  await page.goto('/demos/berlin');
+  await expect(heading(page, 'The invoice matches')).toBeVisible();
+  await page.getByRole('link', { name: 'About this site' }).click();
+  await expect(heading(page, 'About this site')).toBeVisible();
+  await page.getByRole('link', { name: 'Privacy notice (Datenschutz)' }).click();
+  await expect(heading(page, 'Privacy notice (Datenschutz)')).toBeVisible();
+  // The privacy notice promises this.
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+for (const path of ['/', '/demos/munich', '/demos/munich/intervals', '/about', '/privacy']) {
   test.describe(`every page: ${path}`, () => {
     test('shows the disclosures and the price credit', async ({ page }) => {
       await page.goto(path);
