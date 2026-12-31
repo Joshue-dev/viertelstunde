@@ -75,10 +75,16 @@ describe('monitoring', () => {
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     closers.push(async () => new Promise((resolve) => server.close(resolve)));
-    startMonitoring(`http://key@127.0.0.1:${(server.address() as AddressInfo).port}/1`);
+    startMonitoring(`http://key@127.0.0.1:${(server.address() as AddressInfo).port}/1`, 'development');
 
     reportError(new TypeError('row value 42.17', { cause: new Error('inner row value 42.17') }), {
       request_id: 'r-1',
+      route: '/direct',
+      demo: 'none',
+    });
+    // Lines of a message must not pass as stack frames, not even when they look like one.
+    reportError(new Error('Failed\nreading at `42.17`\n    at private (C:/private.js:1:1)\nend 42.17'), {
+      request_id: 'r-2',
       route: '/direct',
       demo: 'none',
     });
@@ -96,6 +102,8 @@ describe('monitoring', () => {
     expect(sent).toContain('"route":"/v1/demos/:demo/contracts"');
     expect(sent).toContain('"demo":"berlin"');
     expect(sent).toContain('Withheld');
+    expect(sent).toContain('operations.test');
+    expect(sent).toContain('"environment":"development"');
     expect(sent).not.toMatch(/42\.17|private|9\.9\.9\.9|nobody|secret/);
   });
 });

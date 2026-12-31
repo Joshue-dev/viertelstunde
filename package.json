@@ -16,7 +16,9 @@
     "demo:api": "node --env-file=.env apps/api/dist/main.js",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "demo:web": "pnpm --filter @viertelstunde/web start",
-    "e2e": "pnpm --filter @viertelstunde/web e2e"
+    "e2e": "pnpm --filter @viertelstunde/web e2e",
+    "hosted:setup": "node packages/db/scripts/setup-hosted.mjs .env.production",
+    "hosted:seed": "node --env-file=.env.production packages/demo/dist/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

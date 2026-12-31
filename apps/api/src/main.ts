@@ -2,7 +2,11 @@ import { Database } from '@viertelstunde/db';
 import { createApp } from './app.js';
 import { startMonitoring, stopMonitoring } from './monitoring.js';
 
-startMonitoring(process.env['SENTRY_DSN']);
+// The Docker image sets NODE_ENV, so only the hosted API reports as production.
+startMonitoring(
+  process.env['SENTRY_DSN'],
+  process.env['NODE_ENV'] === 'production' ? 'production' : 'development',
+);
 
 const url = process.env['DATABASE_URL'];
 if (url === undefined || url === '') {
