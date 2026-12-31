@@ -9,6 +9,9 @@ const details = {
 
 describe('operator details', () => {
   it('splits the address into lines', () => {
+    expect(readOperator({ ...details, OPERATOR_ADDRESS: 'Example Town, Germany' })?.address).toEqual([
+      'Example Town, Germany',
+    ]);
     expect(readOperator(details)).toEqual({
       name: 'Example Person',
       address: ['Example Street 1', '12345 Example Town', 'Germany'],

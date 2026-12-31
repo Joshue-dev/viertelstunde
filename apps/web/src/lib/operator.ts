@@ -6,7 +6,7 @@ export interface Operator {
 
 /**
  * Who runs the site. The details come from the host's settings, because this repository
- * is public. A production build stops without them, so no incomplete notice goes online.
+ * is public. A production build stops without them, so the pages never go online without a contact.
  */
 export function readOperator(env: Record<string, string | undefined>): Operator | undefined {
   const name = env['OPERATOR_NAME']?.trim() ?? '';
