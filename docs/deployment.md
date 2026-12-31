@@ -1,6 +1,6 @@
 # Putting the demo online
 
-The web app runs on Vercel, the read-only API on Render, and the data in a PostgreSQL database on Neon. Nothing here has been run against real accounts yet.
+The web app runs on Vercel, the read-only API on Render, and the data in a PostgreSQL database on Neon. The demo went live this way on 31 December 2026.
 
 You need accounts for Vercel, Render, Neon and Sentry. Choose EU regions for all of them. The free plans of Render and Neon need no payment card.
 
@@ -69,7 +69,7 @@ Never give a secret a name that starts with `NEXT_PUBLIC_`. Those values are sen
 - Open both demos and the quarter-hour screen.
 - Call the API directly 130 times within a minute. The last answers must be `429`.
 - Repeat that with invented `X-Forwarded-For` and `CF-Connecting-IP` headers that change each time. The limit must still apply. If it does not, stop: the API would be trusting the wrong address.
-- While the direct calls are blocked, the web app must still work.
+- While the direct calls are blocked, the web app must still work from another network. From the same one it is blocked too, because both count the same visitor.
 
 ## Not included
 
