@@ -33,6 +33,8 @@ The owner and price logins stay on your computer. The API gets only `app_login`.
 
 Create one project for the API and one for the web app, in the EU region. Turn on **Prevent Storing of IP Addresses** in both. The code sends no addresses, but Sentry can see where a report comes from.
 
+Sentry also works out a country and city from the connection. Under **Security & Privacy**, add this advanced data scrubbing rule to both projects: `[Remove] [Anything] from [$user.geo]`.
+
 ## 3. API on Cloud Run
 
 Create a random secret that the web server and the API share, for example with `openssl rand -hex 32`. Store three secrets in Secret Manager: `database-url` (`DATABASE_URL` from `.env.production`), `web-proxy-secret` and `sentry-dsn`. Give the service account that runs the API the role **Secret Manager Secret Accessor**.
@@ -61,6 +63,8 @@ Import the repository and set **Root Directory** to `apps/web`. [vercel.json](..
 | `API_URL` | Address of the Cloud Run service, without a slash at the end |
 | `WEB_PROXY_SECRET` | The same secret as the API |
 | `NEXT_PUBLIC_SENTRY_DSN` | DSN of the web project |
+
+Keep Vercel's system environment variables available to the build. Without `VERCEL_ENV`, errors are labelled `development`.
 
 Never give a secret a name that starts with `NEXT_PUBLIC_`. Those values are sent to the browser.
 

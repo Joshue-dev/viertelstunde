@@ -25,4 +25,4 @@ Run it with `pnpm --filter @viertelstunde/api start` after a build. It needs `DA
 
 - **Rate limit:** 120 requests a minute per visitor, then `429 RATE_LIMITED`. `/health` is exempt. Each running instance counts separately.
 - **Web visitors:** they all reach the API from the web server's address. The web server names the visitor, and the API believes it only with the same `WEB_PROXY_SECRET`.
-- **Sentry:** set `SENTRY_DSN` to report unexpected errors. Only the error type, stack, route, demo and request ID are sent; messages are withheld because they can hold row values.
+- **Sentry:** set `SENTRY_DSN` to report unexpected errors. Only the error type, stack, route, demo and request ID are sent; messages are withheld because they can hold row values. Reports are labelled `development` unless `NODE_ENV` is `production`, as in the Docker image.
