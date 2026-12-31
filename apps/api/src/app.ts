@@ -18,12 +18,14 @@ export interface AppOptions {
   requestsPerMinute?: number;
   /** Shared with the web server, which may then name the visitor behind a request. */
   webProxySecret?: string | undefined;
+  /** Header in which the host reports the caller. Set it only if callers cannot forge it. */
+  hostAddressHeader?: string | undefined;
 }
 
 /** The caller owns the database connection and closes it. */
 export async function createApp(
   database: Database,
-  { requestsPerMinute = DEFAULT_REQUESTS_PER_MINUTE, webProxySecret }: AppOptions = {},
+  { requestsPerMinute = DEFAULT_REQUESTS_PER_MINUTE, webProxySecret, hostAddressHeader }: AppOptions = {},
 ): Promise<NestFastifyApplication> {
   Logger.overrideLogger(['error', 'warn']);
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -33,20 +35,15 @@ export async function createApp(
       providers: [BillsService, { provide: Database, useValue: database }],
     },
     // The ID is always created here, so a client cannot write into the logs.
-    // One trusted hop: Cloud Run appends the caller's address to X-Forwarded-For, and
-    // everything to the left of it can be invented by the caller.
-    new FastifyAdapter({
-      genReqId: () => randomUUID(),
-      requestIdHeader: false,
-      trustProxy: (_address: string, hop: number) => hop === 0,
-    }),
+    // X-Forwarded-For is ignored, because callers can invent parts of it.
+    new FastifyAdapter({ genReqId: () => randomUUID(), requestIdHeader: false, trustProxy: false }),
   );
   app.useGlobalFilters(new ApiErrorFilter());
   // Before the routes, because it only covers routes added after it. Counts per instance.
   await app.register(rateLimit, {
     max: requestsPerMinute,
     timeWindow: 60_000,
-    keyGenerator: (request) => clientKey(request, webProxySecret),
+    keyGenerator: (request) => clientKey(request, webProxySecret, hostAddressHeader),
     allowList: (request) => request.url === '/health',
     errorResponseBuilder: () =>
       new ApiError('RATE_LIMITED', 'Too many requests. Please wait a minute and try again.'),

@@ -52,7 +52,8 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 20_000;
+/** Longer than the server route waits for a sleeping API. */
+const TIMEOUT_MS = 85_000;
 
 async function get(path: string, signal: AbortSignal): Promise<unknown> {
   let response: Response;

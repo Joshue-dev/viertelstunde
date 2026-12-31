@@ -1,4 +1,4 @@
-# The read-only API, for Google Cloud Run.
+# The read-only API, for Render. See render.yaml.
 FROM node:24-slim AS build
 WORKDIR /repo
 RUN npm install --global pnpm@12.18.0

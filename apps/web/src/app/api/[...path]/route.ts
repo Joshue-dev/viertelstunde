@@ -1,7 +1,10 @@
 import { captureException } from '@sentry/nextjs';
 import type { NextRequest } from 'next/server';
 
-const TIMEOUT_MS = 15_000;
+/** The API's host puts it to sleep when idle, and waking it takes about a minute. */
+const TIMEOUT_MS = 80_000;
+/** Seconds Vercel lets this route run. Next.js requires a plain number here. */
+export const maxDuration = 90;
 
 function unavailable(): Response {
   return Response.json(

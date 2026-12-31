@@ -36,7 +36,7 @@ Viertelstunde explains a dynamic electricity bill and shows which quarter-hours 
 | Jobs | pg-boss |
 | Decimals | decimal.js |
 | Sign-in | Open read-only demo; magic link for editing; hashed API keys |
-| Hosting | Vercel for web; Docker on Google Cloud Run; managed PostgreSQL |
+| Hosting | Vercel for web; Docker on Render; managed PostgreSQL on Neon |
 | Tests and monitoring | Vitest, Playwright, GitHub Actions, Sentry |
 
 - Express and FastAPI are not used. Do not add them, a Python service or Redis.
@@ -245,3 +245,7 @@ When the owner confirms a decision, update the rule, remove its marker and recor
 - Levies and the concession fee count as fees. Only electricity tax and VAT count as taxes.
 - Market prices: SMARD.de is the fallback when Energy-Charts does not answer. A wrong or incomplete answer is an error and does not trigger the fallback.
 - Demo scenarios, both September to October 2026: Berlin is complete and reconciles; Munich has preliminary and missing readings and invoices that do not match.
+
+**Decided 2026-12-31:**
+
+- Hosting: the API runs on Render's free plan instead of Google Cloud Run, which needs a payment card. The database is on Neon. Both are in Frankfurt.

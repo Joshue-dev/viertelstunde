@@ -1,8 +1,8 @@
 # Putting the demo online
 
-The web app runs on Vercel, the read-only API on Google Cloud Run, and the data in a managed PostgreSQL database. Nothing here has been run against real accounts yet.
+The web app runs on Vercel, the read-only API on Render, and the data in a PostgreSQL database on Neon. Nothing here has been run against real accounts yet.
 
-You need accounts for Vercel, Google Cloud and Sentry, the `gcloud` command, Docker, and a managed PostgreSQL 18 database. Choose EU regions for all of them.
+You need accounts for Vercel, Render, Neon and Sentry. Choose EU regions for all of them. The free plans of Render and Neon need no payment card.
 
 ## 1. Database
 
@@ -35,24 +35,20 @@ Create one project for the API and one for the web app, in the EU region. Turn o
 
 Sentry also works out a country and city from the connection. Under **Security & Privacy**, add this advanced data scrubbing rule to both projects: `[Remove] [Anything] from [$user.geo]`.
 
-## 3. API on Cloud Run
+## 3. API on Render
 
-Create a random secret that the web server and the API share, for example with `openssl rand -hex 32`. Store three secrets in Secret Manager: `database-url` (`DATABASE_URL` from `.env.production`), `web-proxy-secret` and `sentry-dsn`. Give the service account that runs the API the role **Secret Manager Secret Accessor**.
+[render.yaml](../render.yaml) describes the service: the Docker image, the free plan, Frankfurt and the health check.
 
-```bash
-REGION=europe-west3
-IMAGE=$REGION-docker.pkg.dev/YOUR_PROJECT/viertelstunde/api:$(git rev-parse --short HEAD)
+1. In Render, choose **New > Blueprint** and connect this repository.
+2. Enter the two values Render asks for: `DATABASE_URL` from `.env.production`, and `SENTRY_DSN`, the DSN of the API project. Never use the owner's address here.
+3. Apply the blueprint. Render generates `WEB_PROXY_SECRET` itself. Copy it from the service's **Environment** page for the next step.
 
-gcloud artifacts repositories create viertelstunde --repository-format=docker --location=$REGION   # first time only
-gcloud auth configure-docker $REGION-docker.pkg.dev                                               # first time only
-docker build --platform linux/amd64 --tag $IMAGE .
-docker push $IMAGE
-gcloud run deploy viertelstunde-api --image $IMAGE --region $REGION --allow-unauthenticated \
-  --memory 512Mi --max-instances 2 \
-  --set-secrets DATABASE_URL=database-url:latest,WEB_PROXY_SECRET=web-proxy-secret:latest,SENTRY_DSN=sentry-dsn:latest
-```
+Render deploys each new commit on `main` once its CI checks pass.
 
-`--max-instances 2` caps the cost, the database connections (10 per instance) and the rate limit, which counts per instance.
+The free plan has limits:
+
+- The API sleeps after 15 minutes without traffic and takes about a minute to wake. The web app waits and says so.
+- One workspace gets 750 running hours a month, enough for one service that never sleeps.
 
 ## 4. Web app on Vercel
 
@@ -60,7 +56,7 @@ Import the repository and set **Root Directory** to `apps/web`. [vercel.json](..
 
 | Name | Value |
 | --- | --- |
-| `API_URL` | Address of the Cloud Run service, without a slash at the end |
+| `API_URL` | Address of the Render service, without a slash at the end |
 | `WEB_PROXY_SECRET` | The same secret as the API |
 | `NEXT_PUBLIC_SENTRY_DSN` | DSN of the web project |
 
@@ -72,7 +68,7 @@ Never give a secret a name that starts with `NEXT_PUBLIC_`. Those values are sen
 
 - Open both demos and the quarter-hour screen.
 - Call the API directly 130 times within a minute. The last answers must be `429`.
-- Repeat that with an invented `X-Forwarded-For` header that changes each time. The limit must still apply. If it does not, stop: the API would be trusting the wrong address.
+- Repeat that with invented `X-Forwarded-For` and `CF-Connecting-IP` headers that change each time. The limit must still apply. If it does not, stop: the API would be trusting the wrong address.
 - While the direct calls are blocked, the web app must still work.
 
 ## Not included
