@@ -35,11 +35,21 @@ describe('rate limit', () => {
     expect((await call(app, {}, '/health')).statusCode).toBe(200);
   });
 
-  it('counts the address that the platform appended, not one the caller invented', async () => {
+  it('counts the address that the host reports, not one the caller invented', async () => {
+    const app = await start({ requestsPerMinute: 1, hostAddressHeader: 'cf-connecting-ip' });
+    const visit = async (reported: string, invented: string) =>
+      (await call(app, { 'cf-connecting-ip': reported, 'x-forwarded-for': invented })).statusCode;
+    expect(await visit('9.9.9.9', '1.1.1.1')).toBe(200);
+    expect(await visit('9.9.9.9', '2.2.2.2')).toBe(429);
+    expect(await visit('8.8.8.8', '1.1.1.1')).toBe(200);
+  });
+
+  it('believes no address header when the host reports none', async () => {
     const app = await start({ requestsPerMinute: 1 });
-    expect((await call(app, { 'x-forwarded-for': '1.1.1.1, 9.9.9.9' })).statusCode).toBe(200);
-    expect((await call(app, { 'x-forwarded-for': '2.2.2.2, 9.9.9.9' })).statusCode).toBe(429);
-    expect((await call(app, { 'x-forwarded-for': '1.1.1.1, 8.8.8.8' })).statusCode).toBe(200);
+    const visit = async (ip: string) =>
+      (await call(app, { 'cf-connecting-ip': ip, 'x-forwarded-for': ip })).statusCode;
+    expect(await visit('1.1.1.1')).toBe(200);
+    expect(await visit('2.2.2.2')).toBe(429);
   });
 
   it('counts web visitors apart, but only with the shared secret', async () => {

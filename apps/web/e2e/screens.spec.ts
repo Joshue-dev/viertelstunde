@@ -135,6 +135,14 @@ test.describe('states', () => {
     await expect(heading(page, 'The invoice matches')).toBeVisible();
   });
 
+  test('says why a sleeping demo takes long', async ({ page }) => {
+    await page.route(contracts, () => undefined);
+    await page.goto('/demos/berlin');
+    await expect(page.getByText('Loading the bills')).toBeVisible();
+    await expect(page.getByText('The demo sleeps')).toBeHidden();
+    await expect(page.getByText('The demo sleeps')).toBeVisible({ timeout: 10_000 });
+  });
+
   test('empty', async ({ page }) => {
     await page.route(contracts, (route) => route.fulfill({ json: { data: [] } }));
     await page.goto('/demos/berlin');

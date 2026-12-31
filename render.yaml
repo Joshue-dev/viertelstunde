@@ -1,0 +1,18 @@
+# The read-only API on Render. Setup: docs/deployment.md
+services:
+  - type: web
+    name: viertelstunde-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      # Render asks for the values marked "sync: false" when it creates the service.
+      - key: DATABASE_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: WEB_PROXY_SECRET
+        generateValue: true
